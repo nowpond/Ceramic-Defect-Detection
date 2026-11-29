@@ -49,15 +49,6 @@ ZIP 파일만 있다면 `내 드라이브/fs_semiconductor/`에 넣고 [데이�
 
 결과는 본인 Drive의 `fs_semiconductor/최종/experiments/<실험 ID>/`에 저장됩니다. GPU와 소프트웨어 버전이 실험 설정에 포함되므로 환경에 따라 실험 ID와 추론 시간이 달라질 수 있습니다.
 
-## 기존 모델로 탐지하기
-
-조건 A의 가중치 `best.pt`를 가지고 있다면, 이미지 한 장을 준비해 아래 명령으로 결함을 탐지할 수 있습니다. 가중치 또는 이미지가 다른 폴더에 있으면 파일 경로를 바꾸세요.
-
-```bash
-python -m pip install ultralytics==8.3.200
-yolo predict model=best.pt source=sample.jpg imgsz=640 conf=0.25 iou=0.7 save=True
-```
-
 ## 데이터 출처
 
 Yingjie Liang, *Ceramic-defect: Annotated dataset for surface defect detection on ceramic substrates in manufacturing*. [Mendeley Data, V1](https://doi.org/10.17632/55yb7hh55r.1), CC BY 4.0.
