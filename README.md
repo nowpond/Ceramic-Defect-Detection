@@ -1,47 +1,63 @@
 # 세라믹 기판 결함 탐지
 
-YOLO11s로 세라믹 기판 이미지에서 표면 결함의 종류와 위치를 탐지합니다. 입력 해상도 640·1024와 CLAHE 적용 여부를 조합해 네 가지 조건을 비교합니다.
+**YOLO11s로 세라믹 기판 표면에서 결함의 위치와 종류를 탐지합니다.**
 
-| 조건 | 입력 해상도 | CLAHE |
-|---|---:|---|
-| A | 640 | 미적용 |
-| B | 1024 | 미적용 |
-| C | 640 | 적용 |
-| D | 1024 | 적용 |
+입력 해상도를 640에서 1024로 높이거나, CLAHE로 이미지의 국소 대비를 보정하면 탐지 성능이 달라질까요? 두 요소를 조합한 네 가지 조건을 비교했습니다.
 
-## Colab에서 학습과 평가 실행
+[실험 결과](#실험-결과) · [Colab에서 다시 학습하기](#colab에서-다시-학습하기) · [기존 모델로 탐지하기](#기존-모델로-탐지하기)
 
-1. [Mendeley Data의 공개 원본](https://data.mendeley.com/datasets/55yb7hh55r/1)에서 ZIP을 내려받습니다. 본인 Google Drive의 **내 드라이브**에 `fs_semiconductor` 폴더를 만들고 ZIP을 넣습니다. 노트북의 기본 ZIP 이름은 `Ceramic-defect Annotated dataset for surface defec.zip`입니다. 이름이 다르면 준비 노트북의 `ZIP_PATH`를 실제 파일명에 맞춥니다.
-2. Colab에서 [데이터 준비 노트북](notebooks/00_prepare_ceramic_drive.ipynb)을 열고 본인 Drive를 연결합니다. CPU 런타임에서 실행해도 됩니다. **Drive 동기화 완료**가 표시되면 `내 드라이브/fs_semiconductor/ceramic_dataset/` 아래에 데이터가 준비됩니다.
-3. Colab에서 [A–D 학습·평가 노트북](notebooks/ceramic_final_abcd_cached.ipynb)을 열고 **GPU 런타임**을 선택합니다. 처음부터 실행하면 네 조건을 각각 30에포크 학습하고 결과를 평가합니다. 필요한 패키지는 노트북에서 설치합니다. `ultralytics==8.3.200`을 사용합니다.
-4. 새 결과는 본인 Drive의 `fs_semiconductor/최종/experiments/<실험 ID>/`에 저장됩니다. GPU와 소프트웨어 버전도 실험 설정에 기록되므로 실행 환경에 따라 실험 ID와 처리 시간이 달라질 수 있습니다.
+## 실험 결과
 
-기본 경로는 두 노트북에서 동일합니다. 다른 폴더를 사용한다면 데이터 준비 노트북의 `ZIP_PATH`와 `DRIVE_DATASET_DIR`, 학습 노트북의 `PROJECT`를 함께 수정하세요. 공개용 노트북은 대용량 Drive 캐시 저장을 기본으로 끄며, 작업 데이터는 Colab 런타임에 생성합니다. Colab 세션이 초기화되면 작업 데이터가 다시 생성됩니다.
+> **조건 A (640px, CLAHE 미적용)**가 테스트 이미지 292장에서 **mAP@50 56.29%**, **F1 51.11%**로 가장 높았습니다.
 
-## 기존 실험 결과
+| 조건 | 입력 크기 | CLAHE | mAP@50 ↑ | mAP@50–95 ↑ | F1 ↑ |
+|:---:|---:|:---:|---:|---:|---:|
+| **A** | 640 | 미적용 | **56.29%** | **24.37%** | **51.11%** |
+| B | 1024 | 미적용 | 49.41% | 22.36% | 47.60% |
+| C | 640 | 적용 | 50.32% | 21.89% | 45.84% |
+| D | 1024 | 적용 | 47.87% | 21.55% | 45.81% |
 
-실험 `3863d6226aa0`의 테스트 이미지 292장에 대한 결과입니다. mAP와 F1은 서로 다른 평가 방식으로 계산했습니다. F1은 운영점 `conf=0.25`에서 측정했습니다.
+실험 ID는 `3863d6226aa0`입니다. F1은 신뢰도 임계값 `0.25`에서 계산했습니다.
 
-| 조건 | mAP@50 | mAP@50–95 | F1 |
-|---|---:|---:|---:|
-| A | 56.29% | 24.37% | 51.11% |
-| B | 49.41% | 22.36% | 47.60% |
-| C | 50.32% | 21.89% | 45.84% |
-| D | 47.87% | 21.55% | 45.81% |
+<details>
+<summary><strong>상세 결과 CSV 보기</strong></summary>
 
-- [mAP](results/3863d6226aa0/map.csv)과 [Precision·Recall·F1·추론 시간](results/3863d6226aa0/operating_metrics.csv)
-- [클래스별 AP](results/3863d6226aa0/class_ap.csv), [클래스별 운영 지표](results/3863d6226aa0/class_operating_metrics.csv), [결함 크기별 Recall](results/3863d6226aa0/size_recall.csv)
-- [조건별 효과 비교](results/3863d6226aa0/test_effects.csv), [모델 선택에 사용한 검증 이미지 목록](results/3863d6226aa0/val_selection.csv)
+- 전체 평가 · [mAP](results/3863d6226aa0/map.csv), [Precision·Recall·F1·추론 시간](results/3863d6226aa0/operating_metrics.csv)
+- 결함별 평가 · [클래스별 AP](results/3863d6226aa0/class_ap.csv), [클래스별 운영 지표](results/3863d6226aa0/class_operating_metrics.csv), [크기별 Recall](results/3863d6226aa0/size_recall.csv)
+- 실험 비교 · [조건별 효과](results/3863d6226aa0/test_effects.csv), [모델 선택에 사용한 검증 이미지 목록](results/3863d6226aa0/val_selection.csv)
 
-## 학습된 가중치로 추론하기
+</details>
 
-조건 A의 `best.pt`를 `A-best.pt`라는 이름으로 받아둔 경우, Python 환경에서 다음 명령으로 새 이미지에 결함 탐지를 실행할 수 있습니다.
+## Colab에서 다시 학습하기
+
+**1. 이미지와 라벨 준비**
+
+[공개 데이터셋](https://data.mendeley.com/datasets/55yb7hh55r/1)을 본인 Google Drive에 준비합니다. 압축을 풀었다면 아래 구조에 맞춰 데이터를 두고 2단계로 넘어갑니다. 경로가 다르면 메인 노트북의 `SOURCE_DIR`을 실제 위치로 바꾸세요.
+
+| 내 드라이브의 경로 | 내용 |
+|---|---|
+| `fs_semiconductor/ceramic_dataset/image/{train,val,test}/` | 학습·검증·테스트 이미지 |
+| `fs_semiconductor/ceramic_dataset/lables/txt/{train,val,test}/` | 각 이미지에 대응하는 YOLO `.txt` 라벨 |
+
+ZIP 파일만 있다면 `내 드라이브/fs_semiconductor/`에 넣고 [데이터 준비 노트북](notebooks/00_prepare_ceramic_drive.ipynb)을 실행하세요. 파일명이 다르면 `ZIP_PATH`를 맞추고, 마지막에 **Drive 동기화 완료** 메시지를 확인합니다.
+
+**2. 메인 노트북 실행**
+
+[A–D 학습·평가 노트북](notebooks/ceramic_final_abcd_cached.ipynb)을 Colab에서 열고 **GPU 런타임**을 선택합니다. 본인 Drive를 연결하고 전체 셀을 실행하면 YOLO11s를 조건별로 30에포크 학습한 뒤 평가합니다. 첫 실행에서 전처리 데이터를 생성하며, 기본 설정에서는 Drive에 전처리 캐시를 저장하지 않습니다.
+
+**3. 새 결과 확인**
+
+결과는 본인 Drive의 `fs_semiconductor/최종/experiments/<실험 ID>/`에 저장됩니다. GPU와 소프트웨어 버전이 실험 설정에 포함되므로 환경에 따라 실험 ID와 추론 시간이 달라질 수 있습니다.
+
+## 기존 모델로 탐지하기
+
+조건 A의 가중치 `best.pt`를 가지고 있다면, 이미지 한 장을 준비해 아래 명령으로 결함을 탐지할 수 있습니다. 가중치 또는 이미지가 다른 폴더에 있으면 파일 경로를 바꾸세요.
 
 ```bash
 python -m pip install ultralytics==8.3.200
-yolo predict model=A-best.pt source=sample.jpg imgsz=640 conf=0.25 iou=0.7
+yolo predict model=best.pt source=sample.jpg imgsz=640 conf=0.25 iou=0.7 save=True
 ```
 
 ## 데이터 출처
 
-Yingjie Liang, *Ceramic-defect: Annotated dataset for surface defect detection on ceramic substrates in manufacturing*, [Mendeley Data, V1](https://doi.org/10.17632/55yb7hh55r.1), CC BY 4.0.
+Yingjie Liang, *Ceramic-defect: Annotated dataset for surface defect detection on ceramic substrates in manufacturing*. [Mendeley Data, V1](https://doi.org/10.17632/55yb7hh55r.1), CC BY 4.0.
